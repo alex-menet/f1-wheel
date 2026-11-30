@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="F1 Wheel">
+<meta name="theme-color" content="#0a0a0c">
+<title>F1 Wheel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08080a; --panel:#111115; --line:#2a2a31; --line2:#3a3a44;
+  --red:#e10600; --red2:#ff2a1f; --txt:#f2f2f4; --dim:#8a8a96;
+  --green:#22d36b; --purple:#b14bff; --blue:#2f8bff;
+  --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
+  font-family:"Titillium Web",-apple-system,"Helvetica Neue",Arial,sans-serif;touch-action:none;overscroll-behavior:none}
+body{background:
+  radial-gradient(ellipse 60% 50% at 50% 0%,rgba(225,6,0,.16),transparent 70%),
+  repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 2px,transparent 2px 9px),var(--bg)}
+
+#root{position:fixed;top:0;left:0;width:100vw;height:100vh;transform-origin:0 0;overflow:hidden}
+#root.rp{--safe-l:env(safe-area-inset-top,0px);--safe-r:env(safe-area-inset-bottom,0px)}
+#root.rm{--safe-l:env(safe-area-inset-bottom,0px);--safe-r:env(safe-area-inset-top,0px)}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:42px 1fr;
+  padding:6px calc(8px + var(--safe-r)) 8px calc(8px + var(--safe-l));gap:6px}
+
+/* ---------- barre du haut ---------- */
+#top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+#conn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#title s{display:none}
+#conn{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dim);font-weight:600}
+#conn i{width:8px;height:8px;border-radius:50%;background:#555;box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+#conn.on i{background:var(--green);box-shadow:0 0 8px var(--green)}
+#conn.off i{background:var(--red)}
+#title{font-weight:900;font-style:italic;font-size:19px;letter-spacing:.06em;display:flex;align-items:center;gap:10px}
+#title b{color:var(--red2)}
+#title s{display:none;width:26px;height:6px;text-decoration:none;
+  background:repeating-linear-gradient(115deg,var(--red) 0 4px,transparent 4px 7px)}
+#tright{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.pill{white-space:nowrap;border:1.5px solid var(--line2);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;
+  letter-spacing:.05em;background:rgba(255,255,255,.03);color:var(--txt);display:flex;align-items:center;gap:6px}
+.pill.red{border-color:var(--red);color:var(--red2);background:rgba(225,6,0,.08)}
+#steerdeg{font-variant-numeric:tabular-nums;min-width:38px;text-align:right;font-size:13px;color:var(--dim);font-weight:700}
+#centerbtn{padding:5px 12px;font-size:13px}
+#centerbtn.down{background:var(--red);color:#fff}
+#dash.flash{border-color:var(--green);box-shadow:inset 0 0 24px rgba(34,211,107,.35)}
+#modebtn{padding:5px 12px;font-size:13px}
+body.menu #main, body.menu #centerbtn, body.menu #steerdeg{display:none}
+#pad{display:none;grid-template-columns:1fr 26% 1fr;gap:10px;min-height:0}
+body.menu #pad{display:grid}
+.side{display:grid;grid-template-rows:auto 1fr;gap:10px;min-height:0}
+.shoulders{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shoulders .b{height:46px;border-radius:14px 14px 8px 8px;font-size:16px}
+.cross{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px;
+  aspect-ratio:1;max-height:100%;justify-self:center;align-self:center;height:100%;min-height:0}
+.cross .b{font-size:24px;border-radius:12px}
+.cross .up{grid-area:1/2}.cross .lt{grid-area:2/1}.cross .rt{grid-area:2/3}.cross .dn{grid-area:3/2}
+.cross .mid{grid-area:2/2;border-radius:50%;background:#0d0d10;border:1.5px solid var(--line)}
+.abxy .b{border-radius:50%;font-size:28px;font-weight:900}
+.abxy .y{color:#ffd21f}.abxy .x{color:#2f8bff}.abxy .bb{color:#ff3b30}.abxy .a{color:#22d36b}
+.abxy .b.down{color:#fff}
+#padmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  border:1.5px solid var(--line2);border-radius:16px;background:linear-gradient(180deg,#141418,#0b0b0e);padding:10px}
+#padmid .k{font-size:10px}
+#padmid .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+#padmid .b{height:52px;font-size:13px}
+#padmid .logo{font-weight:900;font-style:italic;font-size:15px;letter-spacing:.08em;color:var(--dim)}
+#gearbtn{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2)}
+
+/* ---------- zone principale ---------- */
+#main{display:grid;grid-template-columns:20% 15% 1fr 10% 20%;gap:8px;min-height:0}
+
+.pedal{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid var(--line2);
+  background:linear-gradient(180deg,#16161b,#0d0d10);display:flex;flex-direction:column;align-items:center}
+.pedal .lbl{position:relative;z-index:2;font-weight:900;font-style:italic;letter-spacing:.14em;font-size:14px;padding-top:8px;color:var(--txt)}
+.pedal .fill{position:absolute;left:0;right:0;bottom:0;height:0%;transition:height 30ms linear}
+#brake .fill{background:linear-gradient(0deg,rgba(225,6,0,.85),rgba(225,6,0,.25))}
+#throttle .fill{background:linear-gradient(0deg,rgba(34,211,107,.8),rgba(34,211,107,.2))}
+.pedal .val{position:absolute;bottom:10px;z-index:2;font-weight:900;font-size:26px;font-variant-numeric:tabular-nums}
+.pedal .ticks{position:absolute;inset:34px 10px 48px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 10%)}
+.pedal.on{border-color:var(--txt)}
+
+.col{display:flex;flex-direction:column;gap:7px;min-height:0}
+#btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:1;min-height:0}
+.b{border:1.5px solid var(--line2);border-radius:13px;background:linear-gradient(180deg,#1a1a20,#111115);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-weight:900;font-size:14px;letter-spacing:.05em;color:var(--txt);min-height:0;transition:transform 60ms,background 60ms}
+.b small{font-size:9px;color:var(--dim);font-weight:700;letter-spacing:.08em}
+.b.down{background:var(--red);border-color:var(--red2);transform:scale(.95)}
+.b.down small{color:#fff}
+.b.act{border-color:var(--green);box-shadow:inset 0 0 12px rgba(34,211,107,.35)}
+.gear{flex:0 0 52px;font-size:15px;white-space:nowrap;font-style:italic;flex-direction:row;gap:8px;
+  clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);border-radius:6px}
+.gear span{font-size:24px;line-height:1}
+
+/* ---------- tableau de bord ---------- */
+#dash{position:relative;border-radius:16px;border:1.5px solid var(--line2);
+  background:linear-gradient(180deg,#141418,#0b0b0e);display:grid;
+  grid-template-rows:auto 1fr auto;padding:8px 14px 10px;min-height:0;overflow:hidden}
+#dash::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(225,6,0,.5),transparent 12%,transparent 88%,rgba(225,6,0,.5)) top/100% 2px no-repeat}
+#leds{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;height:10px}
+#leds i{border-radius:3px;background:#202027;transition:background 40ms}
+#leds i.g{background:var(--green);box-shadow:0 0 6px var(--green)}
+#leds i.r{background:var(--red2);box-shadow:0 0 6px var(--red2)}
+#leds i.p{background:var(--purple);box-shadow:0 0 6px var(--purple)}
+#leds.flash i{background:var(--blue)!important;box-shadow:0 0 8px var(--blue)!important}
+
+#dmid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:0}
+.info{display:flex;flex-direction:column;gap:2px}
+.info.r{align-items:flex-end;text-align:right}
+.k{font-size:9px;color:var(--dim);font-weight:700;letter-spacing:.12em}
+.v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05}
+.v.big{font-size:22px;font-weight:900}
+.v.sm{font-size:13px;color:#cfcfd6}
+#gearv{font-size:clamp(56px,calc(var(--H,390px)*0.24),120px);font-weight:900;line-height:.9;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 30px rgba(255,255,255,.12);min-width:1ch;text-align:center}
+#gearv.dim{color:#3a3a44;text-shadow:none}
+#ersbar{width:84px;height:7px;border-radius:4px;background:#22222a;overflow:hidden}
+#ersbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d9b000,#ffe14a)}
+#drsv{font-size:11px;font-weight:900;padding:1px 7px;border-radius:5px;border:1.5px solid var(--line2);color:var(--dim);letter-spacing:.08em}
+#drsv.ok{border-color:var(--green);color:var(--green)}
+#drsv.on{background:var(--green);border-color:var(--green);color:#000}
+
+#dbot{display:flex;flex-direction:column;align-items:center;gap:6px}
+#speed{font-size:26px;font-weight:900;font-style:italic;font-variant-numeric:tabular-nums}
+#speed small{font-size:11px;color:var(--dim);font-style:normal;margin-left:3px}
+#steerbar{position:relative;width:100%;height:8px;border-radius:4px;background:#1d1d23}
+#steerbar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--line2)}
+#steerfill{position:absolute;top:0;bottom:0;left:50%;width:0;background:var(--red2);border-radius:4px}
+#steerknob{position:absolute;top:50%;left:50%;width:22px;height:14px;border-radius:7px;background:#fff;
+  transform:translate(-50%,-50%);box-shadow:0 0 10px rgba(225,6,0,.8)}
+
+#dpad{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:7px;flex:1;min-height:0}
+#dpad .b:nth-child(1),#dpad .b:nth-child(4){grid-column:1/-1}
+#dpad .b{font-size:20px;border-radius:12px}
+
+/* ---------- écrans superposés ---------- */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(5,5,7,.94);display:none;
+  align-items:center;justify-content:center;padding:20px calc(20px + var(--safe-r)) 20px calc(20px + var(--safe-l))}
+.ov.show{display:flex}
+.card{max-width:640px;width:100%;max-height:100%;overflow:auto;touch-action:pan-y;background:var(--panel);
+  border:1.5px solid var(--line2);border-radius:18px;padding:18px 20px}
+.card h2{font-weight:900;font-style:italic;font-size:22px;margin-bottom:6px}
+.card p{color:#c8c8d0;font-size:14px;line-height:1.45;margin-bottom:10px}
+.go{display:block;width:100%;margin-top:8px;padding:14px;border:0;border-radius:12px;background:var(--red);
+  color:#fff;font:900 italic 18px "Titillium Web",sans-serif;letter-spacing:.06em}
+.go.alt{background:#24242b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+
+/* ---------- tableau de bord : pages, drapeaux ---------- */
+.dmid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:0}
+#dmid2{display:none}
+#dash.p2 #dmid{display:none} #dash.p2 #dmid2{display:grid}
+#dots{position:absolute;top:22px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
+#dots i{width:6px;height:6px;border-radius:50%;background:#33333c}
+#dots i.on{background:var(--txt)}
+#notel{font-size:10px;color:var(--dim);text-align:center;font-weight:700;letter-spacing:.04em;margin-top:2px;display:none}
+#dash.nt #notel{display:block}
+#flag{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:900;letter-spacing:.1em;
+  padding:1px 8px;border-radius:5px;display:none;z-index:3}
+#dash.fy{border-color:#ffd21f;box-shadow:inset 0 0 22px rgba(255,210,31,.25)} #dash.fy #flag{display:block;background:#ffd21f;color:#000}
+#dash.fb{border-color:var(--blue);box-shadow:inset 0 0 22px rgba(47,139,255,.3)} #dash.fb #flag{display:block;background:var(--blue);color:#fff}
+#dash.fy #dots,#dash.fb #dots{display:none}
+#tyres{display:flex;flex-direction:column;align-items:center;gap:5px}
+#tyrebadge{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#cfcfd6}
+#tyrebadge b{width:22px;height:22px;border-radius:50%;border:3px solid #888;display:grid;place-items:center;font-size:11px;font-weight:900}
+#tgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px}
+#tgrid div{width:38px;height:44px;border-radius:9px;border:2px solid #444;background:#15151a;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-variant-numeric:tabular-nums;line-height:1.05}
+#tgrid b{font-size:14px;font-weight:900}#tgrid span{font-size:10px;color:#cfcfd6}
+#tgrid .c{border-color:var(--blue)}#tgrid .w{border-color:var(--green)}#tgrid .h{border-color:var(--red2)}
+.v.pos{color:var(--green)}.v.neg{color:var(--red2)}
+#steerdeg2{font-size:11px;color:var(--dim);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- code d'accès ---------- */
+#codeov .card{max-width:560px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
+#codev{display:flex;gap:8px;margin:10px 0}
+#codev i{width:44px;height:54px;border-radius:10px;border:2px solid var(--line2);display:grid;place-items:center;
+  font-style:normal;font-size:28px;font-weight:900;background:#16161b}
+#codev i.f{border-color:var(--red2)}
+#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#keys button{height:46px;border:1.5px solid var(--line2);border-radius:10px;background:#1b1b21;color:var(--txt);font:900 20px "Titillium Web",sans-serif}
+#keys button:active{background:var(--red)}
+#codeerr{color:var(--red2);font-size:13px;font-weight:700;min-height:18px}
+
+/* ---------- écran étroit (Safari avec ses barres, petits iPhone) ---------- */
+#root.narrow #title{display:none}
+#root.narrow #top{grid-template-columns:minmax(0,1fr) auto}
+#root.narrow #main{grid-template-columns:18% 15% 1fr 11% 18%;gap:6px}
+#root.narrow #dash{padding:6px 8px 8px}
+#root.narrow .v{font-size:14px}#root.narrow .v.big{font-size:18px}#root.narrow .v.sm{font-size:11.5px}
+#root.narrow .k{font-size:8px}
+#root.narrow #ersbar{width:56px}
+#root.narrow #speed{font-size:21px}
+#root.narrow .b{font-size:12px}#root.narrow .gear{font-size:13px}
+#root.narrow #tgrid div{width:32px;height:38px}#root.narrow #tgrid{gap:4px 8px}
+#root.narrow .pill{padding:4px 9px;font-size:12px}
+
+/* ---------- réglages ---------- */
+#settings{padding:0;background:rgba(5,5,7,.97)}
+.sheet{position:absolute;inset:0;display:grid;grid-template-rows:50px 1fr;
+  padding:6px calc(10px + var(--safe-r)) 8px calc(10px + var(--safe-l))}
+.sh-head{display:flex;align-items:center;gap:10px}
+.sh-head h2{font-weight:900;font-style:italic;font-size:20px;flex:1;letter-spacing:.04em}
+.sbtn{border:1.5px solid var(--line2);background:#1b1b21;color:var(--txt);border-radius:12px;padding:9px 16px;
+  font:800 14px "Titillium Web",sans-serif;letter-spacing:.04em}
+.sbtn.red{background:var(--red);border-color:var(--red2)}
+.sbtn:active{transform:scale(.96)}
+.sh-body{display:grid;grid-template-columns:150px 1fr;gap:10px;min-height:0}
+.tabs{display:flex;flex-direction:column;gap:6px}
+.tabs button{flex:1;max-height:62px;border:1.5px solid var(--line2);border-radius:12px;background:#141418;color:var(--dim);
+  font:900 italic 14px "Titillium Web",sans-serif;letter-spacing:.06em;text-align:left;padding:0 14px}
+.tabs button.on{background:var(--red);border-color:var(--red2);color:#fff}
+.pane{display:none;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;gap:8px;overflow:auto;touch-action:pan-x pan-y;min-height:0;align-content:start}
+.pane.on{display:grid}
+.tile{background:#121217;border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.tile.wide{grid-column:1/-1}
+.tl{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700}
+.tl b{color:var(--red2);font-variant-numeric:tabular-nums}
+.tile p{font-size:11px;color:var(--dim);line-height:1.3}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-height:40px;border:1.5px solid var(--line2);border-radius:10px;background:#1b1b21;color:var(--txt);
+  font:800 13px "Titillium Web",sans-serif}
+.seg button.on{background:var(--red);border-color:var(--red2)}
+.step{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}
+.step button{height:40px;border:1.5px solid var(--line2);border-radius:10px;background:#1b1b21;color:var(--txt);font:900 22px sans-serif}
+.step button:active{background:var(--red)}
+.step .bar{height:8px;border-radius:4px;background:#26262d;overflow:hidden}
+.step .bar i{display:block;height:100%;background:var(--red2)}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:12.5px}
+.kv span{color:var(--dim);font-weight:700}
+.kv b{font-weight:600;word-break:break-all}
+.kv b.ok{color:var(--green)}.kv b.ko{color:var(--red2)}
+.tile a{color:#ff5a4f;font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="root">
+<div id="app">
+  <div id="top">
+    <div id="conn" class="off"><i></i><span id="connt">Déconnecté</span></div>
+    <div id="title"><s></s>F1 <b>WHEEL</b><s></s></div>
+    <div id="tright">
+      <div class="pill red" id="centerbtn">⟲ CENTRER</div>
+      <div class="pill" id="modebtn">🎮 MANETTE</div>
+      <div class="pill" data-pad="START" id="pausebtn">❚❚</div>
+      <div id="gearbtn">⚙︎</div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div class="pedal" id="brake"><div class="lbl">FREIN</div><div class="ticks"></div><div class="fill"></div><div class="val">0</div></div>
+
+    <div class="col">
+      <div id="btns">
+        <div class="b" data-pad="Y" id="b-drs">DRS<small>Y</small></div>
+        <div class="b" data-pad="RB">ERS<small>RB</small></div>
+        <div class="b" data-act="cal">CAL<small>CENTRE</small></div>
+        <div class="b" data-pad="BACK">MFD<small>VIEW</small></div>
+        <div class="b" data-pad="LB" id="b-pit">PIT<small>LB</small></div>
+        <div class="b" data-pad="RS">RADIO<small>RS</small></div>
+        <div class="b" data-pad="B">LOOK<small>B</small></div>
+        <div class="b" data-pad="LS">REPLAY<small>LS</small></div>
+      </div>
+      <div class="b gear" data-pad="X"><span>−</span>GEAR</div>
+    </div>
+
+    <div id="dash" class="nt">
+      <div id="leds"></div>
+      <div id="dots"><i class="on"></i><i></i></div>
+      <div id="flag"></div>
+      <div id="dmid" class="dmid">
+        <div class="info">
+          <span class="k">TOUR</span><span class="v big" id="lap">–/–</span>
+          <span class="k" style="margin-top:4px">ACTUEL</span><span class="v" id="cur">–:––.–––</span>
+          <span class="k" style="margin-top:4px">DERNIER</span><span class="v sm" id="last">–:––.–––</span>
+        </div>
+        <div><div id="gearv" class="dim">N</div><div id="notel">PAS DE TÉLÉMÉTRIE<br>⚙︎ &gt; INFOS</div></div>
+        <div class="info r">
+          <span class="k">POS</span><span class="v big" id="pos">P–</span>
+          <span class="k" style="margin-top:4px">ERS</span><div id="ersbar"><i></i></div>
+          <span class="k" style="margin-top:4px">CARBU.</span><span class="v sm" id="fuel">–</span>
+          <span id="drsv" style="margin-top:5px">DRS</span>
+        </div>
+      </div>
+      <div id="dmid2" class="dmid">
+        <div class="info">
+          <span class="k">DEVANT</span><span class="v" id="gapF">–</span>
+          <span class="k" style="margin-top:4px">DERRIÈRE</span><span class="v" id="gapB">–</span>
+          <span class="k" style="margin-top:4px">LEADER</span><span class="v sm" id="gapL">–</span>
+        </div>
+        <div id="tyres">
+          <div id="tyrebadge"><b id="tcomp">–</b><span id="tage">–</span></div>
+          <div id="tgrid"><div></div><div></div><div></div><div></div></div>
+        </div>
+        <div class="info r">
+          <span class="k">POS</span><span class="v big" id="pos2">P–</span>
+          <span class="k" style="margin-top:4px">TOUR</span><span class="v" id="lap2">–/–</span>
+          <span class="k" style="margin-top:4px">GEAR</span><span class="v big" id="gear2">N</span>
+        </div>
+      </div>
+      <div id="dbot">
+        <div id="speed">–<small>KM/H</small></div>
+        <div id="steerbar"><div id="steerfill"></div><div id="steerknob"></div></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div id="dpad">
+        <div class="b" data-pad="UP">▲</div>
+        <div class="b" data-pad="LEFT">◀</div>
+        <div class="b" data-pad="RIGHT">▶</div>
+        <div class="b" data-pad="DOWN">▼</div>
+      </div>
+      <div class="b gear" data-pad="A"><span>+</span>GEAR</div>
+    </div>
+
+    <div class="pedal" id="throttle"><div class="lbl">GAZ</div><div class="ticks"></div><div class="fill"></div><div class="val">0</div></div>
+  </div>
+
+  <!-- mode manette : pour naviguer dans les menus -->
+  <div id="pad">
+    <div class="side">
+      <div class="shoulders"><div class="b" data-trig="brake">LT</div><div class="b" data-pad="LB">LB</div></div>
+      <div class="cross">
+        <div class="b up" data-pad="UP">▲</div><div class="b lt" data-pad="LEFT">◀</div>
+        <div class="mid"></div>
+        <div class="b rt" data-pad="RIGHT">▶</div><div class="b dn" data-pad="DOWN">▼</div>
+      </div>
+    </div>
+    <div id="padmid">
+      <div class="logo">MODE MANETTE</div>
+      <div class="row2"><div class="b" data-pad="BACK">⧉ VIEW</div><div class="b" data-pad="START">☰ MENU</div></div>
+      <div class="row2"><div class="b" data-pad="LS">L3</div><div class="b" data-pad="RS">R3</div></div>
+      <span class="k">Volant et pédales désactivés</span>
+    </div>
+    <div class="side">
+      <div class="shoulders"><div class="b" data-pad="RB">RB</div><div class="b" data-trig="throttle">RT</div></div>
+      <div class="cross abxy">
+        <div class="b y up" data-pad="Y">Y</div><div class="b x lt" data-pad="X">X</div>
+        <div class="b bb rt" data-pad="B">B</div><div class="b a dn" data-pad="A">A</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- démarrage -->
+<div class="ov show" id="start">
+  <div class="card">
+    <h2>F1 WHEEL</h2>
+    <p>Tiens le téléphone à l'horizontale comme un volant, écran face à toi. Pouce gauche sur <b>FREIN</b>, pouce droit sur <b>GAZ</b> : un simple appui n'importe où dans la zone = pédale à fond.</p>
+    <p id="startmsg" style="color:var(--dim)"></p>
+    <button class="go" id="gobtn">DÉMARRER</button>
+    <button class="go alt" id="gotouch" style="display:none">CONTINUER SANS GYROSCOPE</button>
+  </div>
+</div>
+
+<!-- code d'accès -->
+<div class="ov" id="codeov">
+  <div class="card">
+    <div>
+      <h2>CODE D'ACCÈS</h2>
+      <p>Tape le code à 4 chiffres affiché dans la fenêtre du serveur sur le PC. Il n'est demandé qu'une fois.</p>
+      <div id="codev"><i></i><i></i><i></i><i></i></div>
+      <div id="codeerr"></div>
+    </div>
+    <div id="keys">
+      <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button>
+      <button>7</button><button>8</button><button>9</button><button data-k="del">⌫</button><button>0</button><button data-k="ok" style="background:var(--red);border-color:var(--red2)">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- réglages -->
+<div class="ov" id="settings">
+  <div class="sheet">
+    <div class="sh-head">
+      <h2>RÉGLAGES</h2>
+      <button class="sbtn" id="s-cal">⟲ Recentrer</button>
+      <button class="sbtn red" id="s-close">✕ Fermer</button>
+    </div>
+    <div class="sh-body">
+      <nav class="tabs">
+        <button data-tab="dir" class="on">DIRECTION</button>
+        <button data-tab="cmd">COMMANDES</button>
+        <button data-tab="ecran">ÉCRAN</button>
+        <button data-tab="info">INFOS</button>
+      </nav>
+
+      <div class="pane on" data-pane="dir">
+        <div class="tile"><div class="tl">Direction</div>
+          <div class="seg" data-k="mode"><button data-v="gyro">Incliner</button><button data-v="touch">Glisser</button></div>
+          <p>« Glisser » : doigt sur le tableau de bord (secours).</p></div>
+        <div class="tile"><div class="tl">Inverser le sens</div>
+          <div class="seg" data-k="inv"><button data-v="0">Non</button><button data-v="1">Oui</button></div>
+          <p>Si la voiture tourne du mauvais côté.</p></div>
+        <div class="tile"><div class="tl">Angle de braquage <b data-o="range"></b></div>
+          <div class="step" data-k="range" data-min="15" data-max="90" data-step="5"><button data-d="-1">−</button><div class="bar"><i></i></div><button data-d="1">+</button></div>
+          <p>Petit = très réactif.</p></div>
+        <div class="tile"><div class="tl">Zone morte <b data-o="dz"></b></div>
+          <div class="step" data-k="dz" data-min="0" data-max="20" data-step="1"><button data-d="-1">−</button><div class="bar"><i></i></div><button data-d="1">+</button></div>
+          <p>À monter si la voiture gigote en ligne droite.</p></div>
+        <div class="tile"><div class="tl">Progressivité <b data-o="exp"></b></div>
+          <div class="step" data-k="exp" data-min="1" data-max="2.5" data-step="0.1"><button data-d="-1">−</button><div class="bar"><i></i></div><button data-d="1">+</button></div>
+          <p>Plus haut = plus doux au centre.</p></div>
+        <div class="tile"><div class="tl">Lissage <b data-o="smooth"></b></div>
+          <div class="step" data-k="smooth" data-min="0" data-max="0.9" data-step="0.1"><button data-d="-1">−</button><div class="bar"><i></i></div><button data-d="1">+</button></div>
+          <p>Filtre les tremblements (trop haut = retard).</p></div>
+      </div>
+
+      <div class="pane" data-pane="cmd">
+        <div class="tile wide"><div class="tl">Pédales</div>
+          <div class="seg" data-k="ped"><button data-v="full">Tout ou rien (appui = 100 %)</button><button data-v="prog">Progressives (100 % à mi-hauteur)</button></div></div>
+        <div class="tile wide"><div class="tl">Bascule volant / manette</div>
+          <div class="seg" data-k="auto"><button data-v="on">Automatique</button><button data-v="off">Manuelle</button></div>
+          <p>Automatique : écran manette dans les menus et en pause, volant dès que tu es en piste (nécessite la télémétrie). Le bouton 🎮 reste utilisable à tout moment.</p></div>
+      </div>
+
+      <div class="pane" data-pane="ecran">
+        <div class="tile wide"><div class="tl">Haut du téléphone</div>
+          <div class="seg" data-k="side"><button data-v="left">À gauche</button><button data-v="right">À droite</button></div>
+          <p>Active le verrouillage de rotation de l'iPhone : l'appli reste alors à l'horizontale même si tu tournes fort.</p></div>
+        <div class="tile wide"><div class="tl">Tableau de bord</div>
+          <div class="seg" data-k="page"><button data-v="0">Page 1 : tour et temps</button><button data-v="1">Page 2 : écarts et pneus</button></div>
+          <p>En course, touche le tableau de bord pour changer de page.</p></div>
+      </div>
+
+      <div class="pane" data-pane="info">
+        <div class="tile wide"><div class="kv">
+          <span>Connexion</span><b id="i-conn">–</b>
+          <span>Manette Xbox</span><b id="i-pad">–</b>
+          <span>Télémétrie</span><b id="i-tel">–</b>
+          <span>Adresse</span><b id="i-host">–</b>
+        </div></div>
+        <div class="tile wide" id="i-fixe" style="display:none"><div class="tl">Adresse fixe</div>
+          <p style="font-size:12.5px;color:#cfcfd6">Ouvre <a id="i-fixe-a" href="#">https://f1wheel.local:8443</a> et ajoute-la à l'écran d'accueil (Partager &gt; Sur l'écran d'accueil) : elle marchera même quand l'IP du PC change.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- root -->
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+/* ---------------- réglages ---------------- */
+const DEF = {mode:"gyro", range:40, dz:3, exp:1.0, smooth:0.4, inv:"0", ped:"full", side:"left",
+             ui:"wheel", auto:"on", page:"0", v:3};
+let S = {...DEF};
+try { S = {...DEF, ...JSON.parse(localStorage.getItem("f1wheel") || "{}")}; } catch(e) {}
+if ((S.v || 1) < 2) S.ped = "full";
+S.v = 3;
+const save = () => { try { localStorage.setItem("f1wheel", JSON.stringify(S)); } catch(e) {} };
+
+const FMT = {range:v=>"±"+v+"°", dz:v=>v+" %", exp:v=>(+v).toFixed(1), smooth:v=>(+v).toFixed(1)};
+function setSetting(k, v) {
+  S[k] = v; save(); syncSettings();
+  if (k === "side") layout();
+  if (k === "page") setPage(+v);
+}
+function syncSettings() {
+  $$(".seg").forEach(seg => seg.querySelectorAll("button").forEach(b =>
+    b.classList.toggle("on", String(S[seg.dataset.k]) === b.dataset.v)));
+  $$(".step").forEach(st => {
+    const k = st.dataset.k, mn = +st.dataset.min, mx = +st.dataset.max;
+    st.querySelector(".bar i").style.width = ((S[k] - mn) / (mx - mn) * 100) + "%";
+    const o = document.querySelector(`[data-o="${k}"]`); if (o) o.textContent = FMT[k](S[k]);
+  });
+}
+$$(".seg button").forEach(b => b.addEventListener("click", () => setSetting(b.parentNode.dataset.k, b.dataset.v)));
+$$(".step button").forEach(b => b.addEventListener("click", () => {
+  const st = b.parentNode, k = st.dataset.k, step = +st.dataset.step;
+  let v = Math.round((S[k] + step * +b.dataset.d) / step) * step;
+  v = Math.max(+st.dataset.min, Math.min(+st.dataset.max, v));
+  setSetting(k, +v.toFixed(2));
+}));
+$$(".tabs button").forEach(b => b.addEventListener("click", () => {
+  $$(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  $$(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane === b.dataset.tab));
+  if (b.dataset.tab === "info") updateInfo();
+}));
+syncSettings();
+
+/* ---------------- affichage pivoté (verrouillage de rotation iOS) ---------------- */
+let rot = 0; // 0, 90 (haut du téléphone à gauche) ou -90 (à droite)
+function layout() {
+  const W = window.innerWidth, H = window.innerHeight, root = $("#root");
+  rot = H > W ? (S.side === "right" ? -90 : 90) : 0;
+  root.className = rot === 90 ? "rp" : rot === -90 ? "rm" : "";
+  const appW = rot ? H : W, appH = rot ? W : H;
+  root.style.setProperty("--H", appH + "px");
+  root.classList.toggle("narrow", appW < 780);
+  if (rot === 0) { root.style.width = W + "px"; root.style.height = H + "px"; root.style.transform = ""; }
+  else {
+    root.style.width = H + "px"; root.style.height = W + "px";
+    root.style.transform = rot === 90 ? `translateX(${W}px) rotate(90deg)` : `translateY(${H}px) rotate(-90deg)`;
+  }
+}
+function toLocal(vx, vy) {
+  if (rot === 90) return {x: vy, y: window.innerWidth - vx};
+  if (rot === -90) return {x: window.innerHeight - vy, y: vx};
+  return {x: vx, y: vy};
+}
+function localRect(el) {
+  const r = el.getBoundingClientRect(), a = toLocal(r.left, r.top), b = toLocal(r.right, r.bottom);
+  return {top: Math.min(a.y, b.y), bottom: Math.max(a.y, b.y), height: Math.abs(a.y - b.y)};
+}
+window.addEventListener("resize", layout);
+window.addEventListener("orientationchange", () => setTimeout(layout, 50));
+layout();
+
+/* ---------------- état ---------------- */
+const st = {steer:0, throttle:0, brake:0, buttons:new Set()};
+const dash = $("#dash");
+
+/* ---------------- LEDs ---------------- */
+const leds = $("#leds");
+for (let i = 0; i < 15; i++) leds.appendChild(document.createElement("i"));
+const ledEls = [...leds.children];
+
+/* ---------------- direction : gyroscope ---------------- */
+let gx = null, gy = 0, zeroAngle = null, rawAngle = 0, gotMotion = false;
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+  gotMotion = true;
+  const k = 1 - Math.min(0.9, S.smooth);
+  if (gx === null) { gx = a.x; gy = a.y; }
+  gx += (a.x - gx) * k; gy += (a.y - gy) * k;
+  rawAngle = Math.atan2(gx, gy) * 180 / Math.PI;
+  if (zeroAngle === null) zeroAngle = rawAngle;
+}
+function recenter() {
+  gx = null; zeroAngle = null; touchSteer = 0;   // repart de la position actuelle, sans lissage
+  dash.classList.add("flash"); setTimeout(() => dash.classList.remove("flash"), 250);
+}
+function wrap(d) { while (d > 180) d -= 360; while (d < -180) d += 360; return d; }
+
+/* ---------------- direction tactile (secours) + changement de page ---------------- */
+let touchSteer = 0, touchId = null, touchX0 = 0, tapX = 0, tapY = 0, tapT = 0;
+dash.addEventListener("pointerdown", e => {
+  const p = toLocal(e.clientX, e.clientY); tapX = p.x; tapY = p.y; tapT = performance.now();
+  if (S.mode !== "touch") return;
+  touchId = e.pointerId; touchX0 = p.x; dash.setPointerCapture(e.pointerId);
+});
+dash.addEventListener("pointermove", e => {
+  if (e.pointerId !== touchId) return;
+  touchSteer = Math.max(-1, Math.min(1, (toLocal(e.clientX, e.clientY).x - touchX0) / (dash.clientWidth * 0.45)));
+});
+dash.addEventListener("pointerup", e => {
+  if (e.pointerId === touchId) { touchId = null; touchSteer = 0; }
+  const p = toLocal(e.clientX, e.clientY);
+  // un tap court sans glisser = page suivante
+  if (performance.now() - tapT < 350 && Math.hypot(p.x - tapX, p.y - tapY) < 12) setSetting("page", S.page === "0" ? "1" : "0");
+});
+dash.addEventListener("pointercancel", e => { if (e.pointerId === touchId) { touchId = null; touchSteer = 0; } });
+function setPage(n) {
+  dash.classList.toggle("p2", n === 1);
+  $$("#dots i").forEach((d, i) => d.classList.toggle("on", i === n));
+}
+setPage(+S.page);
+
+function shape(x) {
+  const dz = S.dz / 100, s = Math.sign(x); let m = Math.abs(x);
+  m = m <= dz ? 0 : (m - dz) / (1 - dz);
+  return s * Math.pow(Math.min(1, m), S.exp);
+}
+function computeSteer() {
+  let x, deg;
+  if (S.ui === "menu") { st.steer = 0; return 0; }   // mode manette : volant au neutre
+  if (S.mode === "touch") { x = touchSteer; deg = x * S.range; }
+  else {
+    deg = zeroAngle === null ? 0 : -wrap(rawAngle - zeroAngle);
+    if (S.inv === "1") deg = -deg;
+    x = Math.max(-1, Math.min(1, deg / S.range));
+  }
+  st.steer = shape(x);
+  return deg;
+}
+
+/* ---------------- pédales ---------------- */
+function pedal(id, key) {
+  const el = $("#"+id), fill = el.querySelector(".fill"), val = el.querySelector(".val");
+  let pid = null;
+  const set = e => {
+    const r = localRect(el), y = toLocal(e.clientX, e.clientY).y;
+    let v = S.ped === "full" ? 1 : (r.bottom - y - 8) / (r.height * 0.5);
+    st[key] = Math.max(0.05, Math.min(1, v));
+  };
+  el.addEventListener("pointerdown", e => { pid = e.pointerId; el.setPointerCapture(pid); el.classList.add("on"); set(e); send(); });
+  el.addEventListener("pointermove", e => { if (e.pointerId === pid) set(e); });
+  const up = e => { if (e.pointerId !== pid) return; pid = null; st[key] = 0; el.classList.remove("on"); send(); };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  return () => { fill.style.height = (st[key]*100) + "%"; val.textContent = Math.round(st[key]*100); };
+}
+const drawBrake = pedal("brake", "brake"), drawThr = pedal("throttle", "throttle");
+
+/* ---------------- gâchettes du mode manette ---------------- */
+$$("[data-trig]").forEach(el => {
+  const key = el.dataset.trig;
+  el.addEventListener("pointerdown", e => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); el.classList.add("down"); st[key] = 1; send(); });
+  const up = () => { el.classList.remove("down"); st[key] = 0; send(); };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+});
+
+/* ---------------- bascule volant / manette ---------------- */
+function setUI(ui) {
+  S.ui = ui; save();
+  document.body.classList.toggle("menu", ui === "menu");
+  $("#modebtn").textContent = ui === "menu" ? "🏎 VOLANT" : "🎮 MANETTE";
+  st.throttle = 0; st.brake = 0; st.buttons.clear();
+  $$(".b.down").forEach(el => el.classList.remove("down"));
+  if (ui === "wheel") recenter();
+  send();
+}
+$("#modebtn").addEventListener("pointerdown", e => { e.preventDefault(); setUI(S.ui === "menu" ? "wheel" : "menu"); });
+
+// Bascule automatique : en piste = volant ; menus / pause = manette
+let autoT = null, autoSince = 0, autoDone = true;
+function autoSwitch(m) {
+  if (S.auto !== "on" || !m.ever) return;
+  const t = !!m.track, now = performance.now();
+  if (t !== autoT) { autoT = t; autoSince = now; autoDone = false; return; }
+  if (!autoDone && now - autoSince > (t ? 300 : 1200)) {
+    autoDone = true;
+    const want = t ? "wheel" : "menu";
+    if (S.ui !== want) setUI(want);
+  }
+}
+
+/* ---------------- boutons ---------------- */
+$$("[data-pad],[data-act]").forEach(el => {
+  const pad = el.dataset.pad, act = el.dataset.act;
+  const down = e => {
+    e.preventDefault(); el.setPointerCapture?.(e.pointerId); el.classList.add("down");
+    if (pad) { st.buttons.add(pad); send(); }
+    if (act === "cal") recenter();
+  };
+  const up = () => {
+    const was = el.classList.contains("down");
+    el.classList.remove("down"); if (pad) { st.buttons.delete(pad); send(); }
+    // pause depuis le volant : passe directement en écran manette
+    if (was && el.id === "pausebtn" && S.auto === "on" && S.ui === "wheel") setTimeout(() => setUI("menu"), 80);
+  };
+  el.addEventListener("pointerdown", down);
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+});
+
+/* ---------------- connexion ---------------- */
+let ws = null, rtt = null, hello = {}, lastTel = {}, needCode = false;
+function connect() {
+  if (needCode) return;
+  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws?code=" + encodeURIComponent(S.code || ""));
+  ws.onopen = () => setConn();
+  ws.onclose = () => { ws = null; setConn(); if (!needCode) setTimeout(connect, 1000); };
+  ws.onerror = () => {};
+  ws.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if (m.t === "tel") { lastTel = m; showTel(m); autoSwitch(m); }
+    else if (m.t === "pong") { rtt = performance.now() - m.id; setConn(); }
+    else if (m.t === "hello") { hello = m; setConn(); $("#codeov").classList.remove("show"); }
+    else if (m.t === "auth" && !m.ok) askCode(!!S.code);
+  };
+}
+function setConn() {
+  const c = $("#conn"), on = ws && ws.readyState === 1;
+  c.className = on ? "on" : "off";
+  $("#connt").textContent = !on ? "Connexion…" :
+    (hello.pad === false ? "Connecté (manette simulée)" : "Connecté") + (rtt != null ? " " + Math.round(rtt) + "ms" : "");
+}
+function send() {
+  if (!ws || ws.readyState !== 1) return;
+  ws.send(JSON.stringify({t:"s", st:+st.steer.toFixed(4), th:+st.throttle.toFixed(3), br:+st.brake.toFixed(3), b:[...st.buttons]}));
+}
+setInterval(() => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({t:"ping", id:performance.now()})); }, 1000);
+
+/* ---------------- code d'accès ---------------- */
+let codeBuf = "";
+function drawCode() { [...$("#codev").children].forEach((el, i) => { el.textContent = codeBuf[i] || ""; el.classList.toggle("f", i < codeBuf.length); }); }
+function askCode(wrong) {
+  needCode = true; codeBuf = ""; drawCode();
+  $("#codeerr").textContent = wrong ? "Code incorrect, réessaie." : "";
+  $("#codeov").classList.add("show");
+}
+$$("#keys button").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.k;
+  if (k === "del") codeBuf = codeBuf.slice(0, -1);
+  else if (k === "ok") {
+    if (codeBuf.length !== 4) return;
+    S.code = codeBuf; save(); needCode = false; $("#codeerr").textContent = "Connexion…"; connect(); return;
+  }
+  else if (codeBuf.length < 4) codeBuf += b.textContent;
+  drawCode();
+  if (codeBuf.length === 4) { S.code = codeBuf; save(); needCode = false; $("#codeerr").textContent = "Connexion…"; connect(); }
+}));
+
+/* ---------------- infos / diagnostic ---------------- */
+function updateInfo() {
+  const on = ws && ws.readyState === 1, set = (id, txt, ok) => { const e = $(id); e.textContent = txt; e.className = ok == null ? "" : ok ? "ok" : "ko"; };
+  set("#i-conn", on ? "OK" + (rtt != null ? " (" + Math.round(rtt) + " ms)" : "") : "déconnecté", on);
+  set("#i-pad", hello.pad ? "OK, reconnue par Windows" : "indisponible : voir la fenêtre du serveur", !!hello.pad);
+  const m = lastTel;
+  let tel, ok = false;
+  if (hello.telPort === false) tel = "port 20777 déjà utilisé sur le PC (ferme les autres applis de télémétrie)";
+  else if (!m.ever) tel = "aucune donnée reçue. Dans F1 25 > Réglages > Télémétrie : UDP activée, IP 127.0.0.1, port 20777, diffusion désactivée";
+  else if (!m.ok) tel = "données reçues, mais rien depuis 2 s (tu es dans un menu ?)";
+  else { ok = true; tel = "OK · format " + (m.format ?? "?") + " · " + (m.track ? "en piste" : "à l'arrêt / en pause"); }
+  set("#i-tel", tel, ok);
+  set("#i-host", location.host, null);
+  const fixe = hello.nom && location.hostname !== hello.nom;
+  $("#i-fixe").style.display = fixe ? "" : "none";
+  if (fixe) { const a = $("#i-fixe-a"); a.href = "https://" + hello.nom + ":" + location.port + "/"; a.textContent = a.href; }
+}
+setInterval(() => { if ($("#settings").classList.contains("show")) updateInfo(); }, 1000);
+
+/* ---------------- télémétrie ---------------- */
+const fmtT = ms => { if (!ms) return "–:––.–––"; const m = Math.floor(ms/60000), s = (ms%60000)/1000; return m + ":" + s.toFixed(3).padStart(6,"0"); };
+const fmtGap = ms => { if (ms == null) return "–"; if (ms >= 60000) return "+" + Math.floor(ms/60000) + ":" + ((ms%60000)/1000).toFixed(1).padStart(4,"0"); return "+" + (ms/1000).toFixed(3); };
+const gearTxt = g => g == null ? "N" : g < 0 ? "R" : g === 0 ? "N" : g;
+const COMP = {16:["S","#ff3b30"], 17:["M","#ffd21f"], 18:["H","#f2f2f4"], 7:["I","#22d36b"], 8:["W","#2f8bff"]};
+const tgrid = [...$("#tgrid").children], TORDER = [2, 3, 0, 1]; // AV-G, AV-D, AR-G, AR-D
+function showTel(m) {
+  dash.classList.toggle("nt", !m.ever);
+  const g = $("#gearv");
+  if (!m.ok) { g.textContent = "N"; g.classList.add("dim"); $("#speed").firstChild.textContent = "–"; dash.classList.remove("fy", "fb"); return; }
+  g.classList.remove("dim");
+  g.textContent = gearTxt(m.gear); $("#gear2").textContent = gearTxt(m.gear);
+  $("#speed").firstChild.textContent = m.spd ?? "–";
+  const lap = (m.lap ?? "–") + "/" + (m.laps ?? "–");
+  $("#lap").textContent = lap; $("#lap2").textContent = lap;
+  $("#pos").textContent = "P" + (m.pos ?? "–"); $("#pos2").textContent = "P" + (m.pos ?? "–");
+  $("#cur").textContent = fmtT(m.cur); $("#last").textContent = fmtT(m.last);
+  $("#fuel").textContent = m.fuelLaps != null ? (m.fuelLaps > 0 ? "+" : "") + m.fuelLaps.toFixed(1) + " t" : "–";
+  $("#ersbar i").style.width = ((m.ers ?? 0) * 100) + "%";
+  const d = $("#drsv"); d.className = m.drs ? "on" : m.drsAllowed ? "ok" : "";
+  $("#b-drs").classList.toggle("act", !!m.drsAllowed && !m.drs);
+  $("#b-pit").classList.toggle("act", !!m.pitLimiter);
+  const n = Math.round((m.rev ?? 0) / 100 * 15);
+  ledEls.forEach((el, i) => el.className = i < n ? (i < 5 ? "g" : i < 10 ? "r" : "p") : "");
+  leds.classList.toggle("flash", (m.rev ?? 0) >= 99);
+  // page 2
+  $("#gapF").textContent = fmtGap(m.gapF);
+  $("#gapB").textContent = m.gapB == null ? "–" : fmtGap(m.gapB).replace("+", "−");
+  $("#gapL").textContent = fmtGap(m.gapL);
+  const c = COMP[m.tyre]; const tc = $("#tcomp");
+  tc.textContent = c ? c[0] : "–"; tc.style.borderColor = c ? c[1] : "#888"; tc.style.color = c ? c[1] : "#888";
+  $("#tage").textContent = m.tyreAge != null ? m.tyreAge + " tours" : "–";
+  TORDER.forEach((idx, i) => {
+    const w = m.wear?.[idx], t = m.tyreT?.[idx];
+    tgrid[i].innerHTML = `<b>${w != null ? Math.round(w) + "%" : "–"}</b><span>${t != null ? t + "°" : ""}</span>`;
+    tgrid[i].className = t == null ? "" : t < 80 ? "c" : t <= 105 ? "w" : "h";
+  });
+  // drapeaux (3 = jaune, 2 = bleu)
+  dash.classList.toggle("fy", m.flag === 3); dash.classList.toggle("fb", m.flag === 2);
+  $("#flag").textContent = m.flag === 3 ? "DRAPEAU JAUNE" : m.flag === 2 ? "DRAPEAU BLEU" : "";
+}
+
+/* ---------------- boucle ---------------- */
+function frame() {
+  computeSteer();
+  const p = st.steer * 50;
+  $("#steerknob").style.left = (50 + p) + "%";
+  const f = $("#steerfill"); f.style.left = (p < 0 ? 50 + p : 50) + "%"; f.style.width = Math.abs(p) + "%";
+  drawBrake(); drawThr();
+  requestAnimationFrame(frame);
+}
+setInterval(send, 16); // ~60 envois / seconde
+
+/* ---------------- écran de veille ---------------- */
+async function keepAwake() { try { await navigator.wakeLock?.request("screen"); } catch(e) {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") keepAwake(); });
+
+/* ---------------- démarrage ---------------- */
+$("#gobtn").addEventListener("click", async () => {
+  if (S.mode === "gyro" && typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission) {
+    try {
+      const r = await DeviceMotionEvent.requestPermission();
+      if (r !== "granted") { gyroFail("Accès aux mouvements refusé. Ferme Safari complètement (balaye-le) et recommence, puis touche « Autoriser »."); return; }
+    } catch(e) {
+      gyroFail("Le gyroscope demande une connexion HTTPS de confiance : installe le certificat (page http://…:8080 du serveur).");
+      return;
+    }
+  }
+  begin();
+});
+function gyroFail(msg) { $("#startmsg").textContent = msg; $("#gotouch").style.display = "block"; }
+$("#gotouch").addEventListener("click", () => { setSetting("mode", "touch"); begin(); });
+function begin() {
+  window.addEventListener("devicemotion", onMotion);
+  keepAwake();
+  $("#start").classList.remove("show");
+  setTimeout(() => { if (S.mode === "gyro" && !gotMotion) setSetting("mode", "touch"); }, 1500);
+}
+$("#gearbtn").addEventListener("click", () => { updateInfo(); $("#settings").classList.add("show"); });
+$("#s-close").addEventListener("click", () => $("#settings").classList.remove("show"));
+$("#s-cal").addEventListener("click", recenter);
+const cb = $("#centerbtn");
+cb.addEventListener("pointerdown", e => { e.preventDefault(); cb.classList.add("down"); recenter(); });
+cb.addEventListener("pointerup", () => cb.classList.remove("down"));
+cb.addEventListener("pointercancel", () => cb.classList.remove("down"));
+
+connect(); setConn(); frame();
+if (S.ui === "menu") setUI("menu");
+})();
+</script>
+</body>
+</html>
